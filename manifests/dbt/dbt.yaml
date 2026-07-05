@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dbt-transform-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: dbt
+        image: ghcr.io/dbt-labs/dbt-postgres:1.7.3
+        workingDir: /usr/app
+        command:
+        - sh
+        - -c
+        - "dbt debug && dbt run"
+        env:
+        - name: DBT_PROFILES_DIR
+          value: /usr/app
+        volumeMounts:
+        # Gắn lẻ từng file cấu hình bằng subPath để không làm thư mục /usr/app bị Read-only
+        - name: dbt-config-volume
+          mountPath: /usr/app/profiles.yml
+          subPath: profiles.yml
+        - name: dbt-config-volume
+          mountPath: /usr/app/dbt_project.yml
+          subPath: dbt_project.yml
+        # Gắn lẻ file SQL
+        - name: dbt-models-volume
+          mountPath: /usr/app/models/my_first_model.sql
+          subPath: my_first_model.sql
+      restartPolicy: Never
+      volumes:
+      - name: dbt-config-volume
+        configMap:
+          name: dbt-project-config
+      - name: dbt-models-volume
+        configMap:
+          name: dbt-models-config
+  backoffLimit: 2
+

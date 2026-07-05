@@ -1,0 +1,12 @@
+my_dbt_project:
+  outputs:
+    dev:
+      type: postgres
+      host: postgres-service
+      port: 5432
+      user: db_user
+      password: SuperSecurePassword123
+      dbname: my_data_db
+      schema: public
+      threads: 1
+  target: dev
